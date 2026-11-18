@@ -46,6 +46,13 @@
 
 (setq tramp-use-connection-sharing t)
 
+;; Runtime speed, all built-in knobs.
+(setq read-process-output-max (* 1024 1024)        ; eglot/clangd send big JSON chunks
+      redisplay-skip-fontification-on-input t)    ; don't fontify while keys are queued
+;; Bidirectional text scanning costs on every redisplay; this config is LTR only.
+(setq-default bidi-paragraph-direction 'left-to-right)
+(setq bidi-inhibit-bpa t)
+
 (use-package dired
   :ensure nil
   :hook (dired-mode . dired-hide-details-mode))
