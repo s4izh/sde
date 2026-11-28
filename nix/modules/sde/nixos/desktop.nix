@@ -32,6 +32,7 @@ in
         guile
         alacritty
         kitty
+        waypipe
         discord
         whatsapp-electron
         dmenu

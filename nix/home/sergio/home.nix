@@ -143,6 +143,9 @@ in
         ServerAliveInterval = 60;
         ServerAliveCountMax = 3;
       };
+      "rx" = {
+        ControlPersist = "1h";
+      };
       # "sistemes" = {
       #   HostName = "192.168.122.10";
       #   User = "alumne";
@@ -161,14 +164,11 @@ in
 
   programs.emacs = {
     enable = true;
-    # pgtk = native Wayland (no XWayland). Good on wlroots (mango): the
-    # compositor draws server-side decorations. On GNOME/Mutter there are NO
-    # decorations (Mutter won't draw SSD, Emacs can't draw its own CSD), so on
-    # a GNOME host switch to emacs30-gtk3 to get the normal title bar via X11.
     package = pkgs.emacs-pgtk;
 
     extraPackages = epkgs: [
       epkgs.treesit-grammars.with-all-grammars
+      epkgs.ghostel
     ];
 
     # (epkgs.treesit-grammars.with-plugins (p: [

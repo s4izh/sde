@@ -55,10 +55,6 @@
   (keymap-set term-raw-map "M-o" #'other-window))
 
 ;; ghostel: libghostty-powered terminal emulator backed by a native module.
-;; Installed out-of-tree in ~/.local/share/ghostel because the native module is
-;; a compiled .so (kept, with the source needed to rebuild it, outside the
-;; git-tracked config). Built from source with Zig 0.15.2 rather than the
-;; auto-downloaded prebuilt binary, which is not linked against the Nix glibc.
 (defun ssm/ghostel-new ()
   "Create a fresh Ghostel terminal instead of switching to an existing one."
   (interactive)
@@ -95,15 +91,61 @@ so the name sticks until you change it again."
     (user-error "Terminal name cannot be empty"))
   (rename-buffer (format "*ghostel: %s*" (string-trim name)) t))
 
+(defvar ssm/remote-tmux-hosts '("rx")
+  "Hosts offered by `ssm/remote-tmux', first one is the default.")
+
+(defun ssm/remote-tmux--sessions (host)
+  "Return HOST's tmux sessions as an alist of (NAME . ANNOTATION).
+Empty when HOST has no tmux server running."
+  (seq-keep (lambda (line)
+              (pcase (split-string line "\t")
+                (`(,name ,windows ,attached)
+                 (cons name (format "  %sw%s" windows
+                                    (if (equal attached "0") "" ", attached"))))))
+          (process-lines-ignore-status
+           "ssh" host "tmux" "list-sessions"
+           "-F" (shell-quote-argument "#S\t#{session_windows}\t#{session_attached}"))))
+
+(defun ssm/remote-tmux (host session)
+  "Attach to tmux SESSION on HOST in a Ghostel buffer, creating it if new.
+Prompts with HOST's running sessions; type a new name to start one.
+The session lives on HOST, so it survives this machine sleeping: kill
+the buffer or detach (C-b d) and reattach later. A buffer already
+attached to SESSION is reused instead of opening a second client."
+  (interactive
+   (let* ((host (if (cdr ssm/remote-tmux-hosts)
+                    (completing-read "Host: " ssm/remote-tmux-hosts nil nil nil nil
+                                     (car ssm/remote-tmux-hosts))
+                  (car ssm/remote-tmux-hosts)))
+          (sessions (ssm/remote-tmux--sessions host))
+          (completion-extra-properties
+           (list :annotation-function (lambda (s) (cdr (assoc s sessions))))))
+     (list host (completing-read (format "tmux session on %s (new name creates): " host)
+                                 sessions nil nil nil nil
+                                 (or (caar sessions) "main")))))
+  (require 'ghostel)
+  (when (string-blank-p session)
+    (user-error "Session name cannot be empty"))
+  (let* ((name (format "*%s: %s*" host session))
+         (buffer (get-buffer name)))
+    (if (and buffer (process-live-p (buffer-local-value 'ghostel--process buffer)))
+        (pop-to-buffer buffer)
+      (setq buffer (get-buffer-create name))
+      (pop-to-buffer buffer)
+      (let ((args (list "-t" host "tmux" "new-session" "-A"
+                        "-s" (shell-quote-argument session))))
+        (ghostel-exec buffer "ssh" args
+                      `((kind . exec) (command . ("ssh" ,@args))))))))
+
 (use-package ghostel
   :ensure nil
-  :load-path "~/.local/share/ghostel/lisp"
   ;; C-c t <key>: terminal management (creating/switching from outside a term).
   ;; In-terminal keys are ghostel's own (C-c C-j semi-char, C-c C-t copy, ...).
   :bind (("C-c t t" . ssm/ghostel-toggle)            ; show / focus / hide term
          ("C-c t T" . ghostel)                       ; open/switch default term
          ("C-c t r" . ssm/ghostel-rename)            ; rename current term
          ("C-c t n" . ssm/ghostel-new)               ; new fresh term
+         ("C-c t s" . ssm/remote-tmux)               ; attach tmux on rx
          ("C-c t p" . ghostel-project)               ; term at project root
          ("C-c t o" . ghostel-other)                 ; next term, or create one
          ("C-c t l" . ghostel-list-buffers)          ; pick a term to switch to
@@ -114,13 +156,7 @@ so the name sticks until you change it again."
   ;; Keys Emacs keeps instead of sending them to the terminal. The default
   ;; list plus M-o, so `other-window' also works from inside a terminal.
   (ghostel-keymap-exceptions '("C-c" "C-x" "C-u" "C-h" "M-x" "M-:" "C-\\" "M-o"))
-  ;; The .so is our locally-built one; never try to download or compile on use.
-  (ghostel-module-auto-install nil)
-  (ghostel-module-directory (expand-file-name "~/.local/share/ghostel/"))
-  ;; M-x ghostel-module-compile (to update the module) pulls the pinned Zig via
-  ;; nix on demand, so no old zig lands on PATH alongside the system's 0.16.
-  (ghostel-module-compile-command
-   "nix shell nixpkgs#zig_0_15 --command zig build --prefix %s -Doptimize=ReleaseFast -Dcpu=baseline"))
+  (ghostel-module-auto-install nil))
 
 ;; emacs-reader: MuPDF-backed document viewer (replaces doc-view/pdf-tools).
 ;; Provided by nix (nix/pkgs/emacs-reader.nix) because it needs a dynamic
