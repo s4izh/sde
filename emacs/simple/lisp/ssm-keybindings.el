@@ -65,6 +65,7 @@
 ;; Git and help
 ;;   C-x g     magit-status           C-x v     built-in vc prefix
 ;;   C-h k / f / v  describe key / function / variable
+;;   C-h o     describe the symbol at point (function, variable or face)
 ;;   C-h m     keys of the current modes
 ;;   C-h b     every active binding   C-h r     the Emacs manual
 

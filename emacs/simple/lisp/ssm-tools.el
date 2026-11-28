@@ -9,17 +9,6 @@
   :custom
   (which-key-idle-delay 1.0))
 
-;; helpful: richer *Help* buffers (source, callers, key info) in place of the
-;; built-in describe-* commands.
-(use-package helpful
-  :bind (("C-h f"   . helpful-callable)   ; functions + macros
-         ("C-h v"   . helpful-variable)
-         ("C-h k"   . helpful-key)
-         ("C-h x"   . helpful-command)
-         ("C-h F"   . helpful-function)   ; functions only (not macros)
-         ;; Not C-c C-d: C-c C-<letter> belongs to major modes (org-deadline).
-         ("C-c h"   . helpful-at-point))) ; describe the symbol under point
-
 ;; casual: transient (menu) UIs for modes with hard-to-remember keys. Each menu
 ;; is on C-o inside its mode; discover the rest from there. casual-suite is the
 ;; umbrella that pulls in casual + casual-avy + casual-symbol-overlay.
