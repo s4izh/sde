@@ -33,7 +33,7 @@
 ;; Built-in quality of life. Keys that go with these are in keybindings.el.
 (recentf-mode 1)           ; recent files, shown by consult-buffer (C-x B)
 (repeat-mode 1)            ; C-x o o o, C-x u u u, M-g n n n: repeat the last key
-(delete-selection-mode 1)  ; typing or yanking replaces the active region
+(delete-selection-mode 0)  ; off, the default: typing doesn't replace the region
 (electric-pair-mode 1)     ; insert the closing paren/quote
 (winner-mode 1)            ; C-c <left> / C-c <right>: undo/redo window layouts
 

@@ -41,8 +41,8 @@
 (defvar ssm/polarity-file
   (expand-file-name "sde/polarity" (or (getenv "XDG_DATA_HOME") "~/.local/share")))
 
-(defvar ssm/themes '((dark . ef-elea-dark) (light . modus-operandi))
-  "Theme loaded for each polarity.")
+(defvar ssm/themes '((dark . modus-vivendi) (light . modus-operandi))
+  "Theme loaded for each polarity. nil keeps the stock Emacs colors.")
 
 (defun ssm/read-polarity ()
   "Return `light' or `dark' from `ssm/polarity-file', nil if unreadable.
@@ -71,9 +71,11 @@ a moment."
                                      (custom-available-themes))))))
   (when (called-interactively-p 'any)
     (setf (alist-get ssm/polarity ssm/themes) theme))
-  (disable-theme ssm/current-theme)
+  (when ssm/current-theme
+    (disable-theme ssm/current-theme))
   (setq ssm/current-theme theme)
-  (load-theme theme t))
+  (when theme
+    (load-theme theme t)))
 
 (ssm/load-theme ssm/current-theme)
 

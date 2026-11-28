@@ -46,6 +46,14 @@
   :config
   (editorconfig-mode 1))
 
+;; Built-in term: in char mode `term-raw-map' sends every key to the shell
+;; except the escape char (C-c). Keep C-x, M-x and M-o for Emacs, matching
+;; the keys ghostel keeps below.
+(with-eval-after-load 'term
+  (keymap-set term-raw-map "C-x" ctl-x-map)
+  (keymap-set term-raw-map "M-x" #'execute-extended-command)
+  (keymap-set term-raw-map "M-o" #'other-window))
+
 ;; ghostel: libghostty-powered terminal emulator backed by a native module.
 ;; Installed out-of-tree in ~/.local/share/ghostel because the native module is
 ;; a compiled .so (kept, with the source needed to rebuild it, outside the
