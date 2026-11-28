@@ -1,4 +1,4 @@
-;;; appearance.el --- visual chrome, scrolling, theme and font -*- lexical-binding: t; -*-
+;;; ssm-appearance.el --- visual chrome, scrolling, theme and font -*- lexical-binding: t; -*-
 
 ;; Frame chrome (menu/tool/scroll bars), the default font and
 ;; `inhibit-startup-message' are handled in early-init.el, before the first
@@ -92,3 +92,6 @@ a moment."
 (let ((dir (file-name-directory ssm/polarity-file)))
   (when (file-directory-p dir)
     (file-notify-add-watch dir '(change) #'ssm/polarity-changed)))
+
+(provide 'ssm-appearance)
+;;; ssm-appearance.el ends here

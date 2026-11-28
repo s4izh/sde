@@ -1,4 +1,4 @@
-;;; core.el --- persistence and baseline behavior -*- lexical-binding: t; -*-
+;;; ssm-core.el --- persistence and baseline behavior -*- lexical-binding: t; -*-
 
 (setq auto-save-default nil)         ; don't create annoying #autosave# files
 
@@ -30,7 +30,7 @@
 ;; vertico sorts candidates by history, so a short one makes it forgetful.
 (setq history-length 300)
 
-;; Built-in quality of life. Keys that go with these are in keybindings.el.
+;; Built-in quality of life. Keys that go with these are in ssm-keybindings.el.
 (recentf-mode 1)           ; recent files, shown by consult-buffer (C-x B)
 (repeat-mode 1)            ; C-x o o o, C-x u u u, M-g n n n: repeat the last key
 (delete-selection-mode 0)  ; off, the default: typing doesn't replace the region
@@ -64,3 +64,6 @@
   :config
   (unless (server-running-p)
     (server-start)))
+
+(provide 'ssm-core)
+;;; ssm-core.el ends here

@@ -1,4 +1,4 @@
-;;; completion.el --- minibuffer and in-buffer completion stack -*- lexical-binding: t; -*-
+;;; ssm-completion.el --- minibuffer and in-buffer completion stack -*- lexical-binding: t; -*-
 
 (use-package vertico
   :init
@@ -58,3 +58,6 @@
 
 ;; Editing grep results in place is built in since Emacs 31: press e in a
 ;; *grep* buffer (also one made by embark-export), edit, then C-c C-c.
+
+(provide 'ssm-completion)
+;;; ssm-completion.el ends here

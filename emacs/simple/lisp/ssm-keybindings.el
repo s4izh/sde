@@ -1,4 +1,4 @@
-;;; keybindings.el --- standalone commands and their bindings -*- lexical-binding: t; -*-
+;;; ssm-keybindings.el --- standalone commands and their bindings -*- lexical-binding: t; -*-
 
 ;; Deliberately small: the goal is to learn the stock keys, so this file only
 ;; binds things Emacs has no key for. The cheat sheet below is what replaced
@@ -131,3 +131,6 @@ Merges into an existing .dir-locals.el rather than clobbering it."
     (message "compile-command set in %s.dir-locals.el" root)))
 
 (global-set-key (kbd "C-c c l") 'ssm/set-project-compile-command)
+
+(provide 'ssm-keybindings)
+;;; ssm-keybindings.el ends here

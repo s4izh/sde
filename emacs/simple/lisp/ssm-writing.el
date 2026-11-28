@@ -1,4 +1,4 @@
-;;; writing.el --- org-mode tasks/agenda, denote notes, and markdown -*- lexical-binding: t; -*-
+;;; ssm-writing.el --- org-mode tasks/agenda, denote notes, and markdown -*- lexical-binding: t; -*-
 
 (defun ssm/org-toggle-emphasis-markers ()
   "Toggle hiding of org emphasis markers, e.g. the asterisks in *bold*."
@@ -101,3 +101,6 @@
 
 (use-package markdown-mode
   :mode ("README\\.md\\'" . gfm-mode))
+
+(provide 'ssm-writing)
+;;; ssm-writing.el ends here

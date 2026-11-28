@@ -1,4 +1,4 @@
-;;; programming.el --- language tooling -*- lexical-binding: t; -*-
+;;; ssm-programming.el --- language tooling -*- lexical-binding: t; -*-
 
 (use-package eglot
   :ensure nil
@@ -38,3 +38,6 @@
   :mode "\\.rs\\'"
   :custom
   (rust-mode-treesitter-derive t)) ; use the tree-sitter grammar when available
+
+(provide 'ssm-programming)
+;;; ssm-programming.el ends here

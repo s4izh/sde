@@ -1,4 +1,4 @@
-;;; ai.el --- AI assistant integration -*- lexical-binding: t; -*-
+;;; ssm-ai.el --- AI assistant integration -*- lexical-binding: t; -*-
 
 (use-package agent-shell
   :bind (("C-c a" . agent-shell)
@@ -15,3 +15,6 @@
 
 (use-package pilish
   :defer t)
+
+(provide 'ssm-ai)
+;;; ssm-ai.el ends here

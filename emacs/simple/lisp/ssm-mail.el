@@ -1,4 +1,4 @@
-;;; mail.el --- notmuch.el over the shared notmuch database -*- lexical-binding: t; -*-
+;;; ssm-mail.el --- notmuch.el over the shared notmuch database -*- lexical-binding: t; -*-
 
 ;; Mail is synced, indexed and tagged outside Emacs (mbsync + notmuch, see
 ;; nixos/home/sergio/work/bsc-mail.nix); aerc reads the same database. Here
@@ -37,4 +37,5 @@
   (mail-envelope-from 'header)
   (message-kill-buffer-on-exit t))
 
-;;; mail.el ends here
+(provide 'ssm-mail)
+;;; ssm-mail.el ends here

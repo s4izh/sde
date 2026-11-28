@@ -1,8 +1,6 @@
-;;; evil-setup.el --- vim editing, nothing else -*- lexical-binding: t; -*-
+;;; ssm-evil.el --- vim editing, nothing else -*- lexical-binding: t; -*-
 
-;; Comment out the (load "evil-setup") line in init.el to disable this.
-;; Named evil-setup.el, not evil.el, so it doesn't shadow the package's own
-;; evil.el on `load-path'.
+;; Comment out the (require 'ssm-evil) line in init.el to disable this.
 
 ;; Scope: modal editing in buffers where you edit text. Everything else --
 ;; dired, magit, help, the minibuffer, your C-c bindings -- stays vanilla.
@@ -40,7 +38,7 @@
   (evil-define-key '(normal visual motion) 'global (kbd "C-d") 'evil-scroll-down)
 
   ;; SPC is C-c. Not a separate leader scheme -- the same `mode-specific-map',
-  ;; so every C-c binding in keybindings.el is on SPC for free and which-key
+  ;; so every C-c binding in ssm-keybindings.el is on SPC for free and which-key
   ;; shows one menu for both. Caveat: major modes put their own keys (org's
   ;; C-c C-c) in the major-mode map, not here, so those stay C-c only.
   (evil-define-key '(normal visual motion) 'global (kbd "SPC") mode-specific-map)
@@ -74,3 +72,6 @@
   :after evil
   :config
   (global-evil-surround-mode 1))
+
+(provide 'ssm-evil)
+;;; ssm-evil.el ends here

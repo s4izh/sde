@@ -86,10 +86,10 @@ Real chain: `.bashrc` → `shell/bash_profile` → `functions`, `aliases`, `prom
 
 - [ ] Bring the useful parts of minimal-emacs.d (early-init tweaks, defaults)
       into `simple/` without depending on the framework.
-- [ ] `simple/lisp/evil-setup.el`: only referenced by a commented load. Delete or
+- [ ] `simple/lisp/ssm-evil.el`: only referenced by a commented load. Delete or
       document it as a toggle.
-- [ ] Commented code: `completion.el:53-58`, `keybindings.el:38-49`,
-      `writing.el:37-43, 59`.
+- [ ] Commented code: `ssm-completion.el:53-58`, `ssm-keybindings.el:38-49`,
+      `ssm-writing.el:37-43, 59`.
 - [ ] The rest of Emacs state (`elpa/`, `eln-cache/`, `history`, `places`,
       `tramp`, `auto-save-list/`...) is still written into `simple/`, i.e. the
       repo. Move it to XDG dirs (backups already go to `~/.local/state/emacs`).

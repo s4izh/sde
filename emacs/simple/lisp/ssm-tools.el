@@ -1,4 +1,4 @@
-;;; tools.el --- general editing/VC tools -*- lexical-binding: t; -*-
+;;; ssm-tools.el --- general editing/VC tools -*- lexical-binding: t; -*-
 
 (use-package magit
   :bind (("C-x g" . magit-status)))
@@ -177,3 +177,6 @@ attached to SESSION is reused instead of opening a second client."
   :if (locate-library "reader")
   :commands (reader-open-doc reader-mode)
   :mode ("\\.\\(pdf\\|epub\\|mobi\\|fb2\\|xps\\|cbz\\)\\'" . reader-mode))
+
+(provide 'ssm-tools)
+;;; ssm-tools.el ends here
