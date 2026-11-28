@@ -132,5 +132,17 @@ Merges into an existing .dir-locals.el rather than clobbering it."
 
 (global-set-key (kbd "C-c c l") 'ssm/set-project-compile-command)
 
+(defun ssm/reload-config ()
+  "Re-run init.el, forgetting the ssm-* modules so each `require' loads again.
+Removed settings, hooks or advice stay active: use `restart-emacs' for a
+clean state. For one module, `load-file' it or C-M-x the changed form."
+  (interactive)
+  (setq features (seq-remove (lambda (f) (string-prefix-p "ssm-" (symbol-name f)))
+                             features))
+  (load user-init-file)
+  (message "Config reloaded"))
+
+(global-set-key (kbd "C-c r") 'ssm/reload-config)
+
 (provide 'ssm-keybindings)
 ;;; ssm-keybindings.el ends here
