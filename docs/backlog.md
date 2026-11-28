@@ -93,6 +93,17 @@ Real chain: `.bashrc` → `shell/bash_profile` → `functions`, `aliases`, `prom
 - [ ] The rest of Emacs state (`elpa/`, `eln-cache/`, `history`, `places`,
       `tramp`, `auto-save-list/`...) is still written into `simple/`, i.e. the
       repo. Move it to XDG dirs (backups already go to `~/.local/state/emacs`).
+- [ ] More vanilla: drop what replaces a built-in, so the stock keys get learned
+      (helpful already removed for `C-h f/v/k/x/o`):
+  - casual-suite `C-o` menus: use `C-h m`, `?` in dired, `C-h b`.
+  - consult on stock keys (`M-g g`, `M-y`, `C-x p b`, `C-x 4 b`): keep stock
+    `goto-line`, `yank-pop`, `project-switch-to-buffer`; consult only on its
+    own keys (`C-x B`, `M-s l`, `M-s r`, `M-g i`).
+  - corfu with `corfu-auto`: built-in `completion-preview-mode` + `TAB`.
+  - org-superstar and the disabled org-modern block.
+  - Unused themes: doom-themes, ef-themes, vendored `lisp/spaceway/`.
+  - `nix-mode` next to `nix-ts-mode`; `rust-mode` vs built-in `rust-ts-mode`.
+  - Optional: `fido-vertical-mode` instead of vertico/orderless/marginalia.
 
 ## Dotfiles cleanup
 
