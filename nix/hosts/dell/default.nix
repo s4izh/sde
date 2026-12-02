@@ -19,6 +19,7 @@
     dev.enable = true;
     nvim.enable = true;
     vpn.enable = true;
+    eduroam.enable = true;
     wm.mango.enable = true;
     virtualization.docker.enable = true;
     virtualization.podman.enable = true;

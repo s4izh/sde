@@ -6,6 +6,7 @@
     ./dev.nix
     ./nvim.nix
     ./vpn.nix
+    ./eduroam
     ./tailscale-serve.nix
     ./sshfs.nix
     ./ssh-keys.nix

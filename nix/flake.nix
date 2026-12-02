@@ -26,6 +26,10 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
   };
 
@@ -164,6 +168,7 @@
                   self.nixosModules.sde
                   inputs.nix-index-database.nixosModules.nix-index
                   inputs.opengym.nixosModules.default
+                  inputs.sops-nix.nixosModules.sops
                 ]
                 ++ sde.privateModules [
                   "modules/sde/nixos"
