@@ -17,6 +17,7 @@ export PATH="$HOME/.local/scripts:$PATH"
 export PATH="$HOME/.local/scripts/statusbar:$PATH"
 export PATH="$HOME/.local/scripts/tmux:$PATH"
 export PATH="$HOME/.local/scripts/rice:$PATH"
+export PATH="$HOME/hub/tools:$PATH"
 
 export UNI="$HOME/uni"
 [ -e "$UNI/.env" ] && source "$UNI/.env"
