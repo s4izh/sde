@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Bookmark the selected URL (or, if the selection holds none, the clipboard's)
+into the bib files of ~/notes/references, and say so with a notification.
+
+YouTube and Vimeo go to videos.bib with yt2bib; anything else to
+bibliography.bib with `refs add`, which knows arXiv (fetches the PDF too),
+DOIs and plain web pages. A URL already in some bib is not added twice.
+"""
+
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+NOTES = Path(os.environ.get("NOTES_DIR", Path.home() / "notes"))
+UTILS = NOTES / "utils"
+sys.path.insert(0, str(UTILS))
+from reflib import parse_bib_file  # noqa: E402  (the vault's parser, shared with refs)
+
+URL_RE = re.compile(r"https?://\S+")
+VIDEO_RE = re.compile(r"https?://(www\.|m\.)?(youtube\.com|youtu\.be|vimeo\.com)/")
+YT_ID_RE = re.compile(r"(?:v=|youtu\.be/|shorts/)([\w-]{11})")
+
+
+def notify(summary, body=""):
+    subprocess.run(["notify-send", "-a", "bookmark", summary, body])
+
+
+def selected_url():
+    for args in (["--primary"], []):
+        r = subprocess.run(["wl-paste", "--no-newline", *args], capture_output=True, text=True)
+        m = URL_RE.search(r.stdout) if r.returncode == 0 else None
+        if m:
+            return m.group(0).rstrip(").,;>\"'")
+    return None
+
+
+def same_target(a, b):
+    ya, yb = YT_ID_RE.search(a), YT_ID_RE.search(b)
+    if ya and yb:
+        return ya.group(1) == yb.group(1)
+    return a.rstrip("/") == b.rstrip("/")
+
+
+def already_have(url):
+    for bib in sorted((NOTES / "references").glob("*.bib")):
+        for e in parse_bib_file(bib):
+            if same_target(url, e["fields"].get("url", "")):
+                return e["key"], bib.name
+    return None
+
+
+def main():
+    url = selected_url()
+    if not url:
+        notify("bookmark: no URL", "Select or copy a link first.")
+        sys.exit(1)
+    if found := already_have(url):
+        notify("Already bookmarked", f"{found[0]} ({found[1]})")
+        return
+    video = bool(VIDEO_RE.match(url))
+    cmd = [str(UTILS / "yt2bib"), url] if video else [str(UTILS / "refs"), "add", url]
+    r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+    if r.returncode != 0:
+        notify("bookmark failed", (r.stderr.strip().splitlines() or ["?"])[-1])
+        sys.exit(1)
+    key = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "?"
+    notify("Bookmarked", f"{key} -> {'videos.bib' if video else 'bibliography.bib'}\n{url}")
+
+
+if __name__ == "__main__":
+    main()
