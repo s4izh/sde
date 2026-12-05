@@ -78,7 +78,7 @@
 
 (use-package citar
   :custom
-  (citar-bibliography '("~/notes/docs/zotero/zotero.bib"))
+  (citar-bibliography (directory-files "~/notes/references/" t "\\.bib\\'"))
   (citar-library-paths '("~/notes/docs/zotero/"))
   (org-cite-insert-processor 'citar)
   (org-cite-follow-processor 'citar)
