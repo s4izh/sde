@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Pick a document of ~/notes/docs with fuzzel and open it with xdg-open
+(mimeapps.list decides the viewer). Entries with only a URL are listed too:
+videos ([video]) open in mpv, other pages ([web]) in the browser. Control+o
+instead of Enter asks which application to open it with, among those that
+declare its MIME type (or URL scheme; mpv too for videos).
+
+Documents with a bib entry (file = {...} in references/*.bib) show its title,
+year and first author; the rest show their file name marked [no bib] until
+`refs add` adopts them.
+"""
+
+import configparser
+import os
+import re
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+NOTES = Path(os.environ.get("NOTES_DIR", Path.home() / "notes"))
+DOCS = NOTES / "docs"
+DOC_EXTS = {".pdf", ".epub", ".djvu"}
+VIDEO_URL_RE = re.compile(r"https?://(www\.)?(youtube\.com|youtu\.be|vimeo\.com)/")
+MPV = ("mpv", "mpv %U")
+MAX_WIDTH = 150  # characters; fits a 1920 px screen with fuzzel's font
+CHOOSE_APP_EXIT = 10  # fuzzel's custom-1, bound to Control+o below
+DATA_DIRS = [os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))] + \
+    os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":")
+sys.path.insert(0, str(NOTES / "utils"))
+from reflib import parse_bib_file  # noqa: E402  (the vault's parser, shared with refs)
+
+
+def resolve(file_field):
+    # Zotero writes absolute paths, refs add relative ones; a field may list several with ';'.
+    p = Path(file_field.split(";")[0].strip()).expanduser()
+    return p if p.is_absolute() else NOTES / p
+
+
+def label(fields, key):
+    authors = fields.get("author", "").split(" and ")
+    who = authors[0].split(",")[0].strip() + (" et al." if len(authors) > 1 else "")
+    return f"{fields.get('title', key)} ({fields.get('year', '?')})  {who}".rstrip()
+
+
+def entries():
+    """(label, target, is_video): a local file wins over the entry's URL."""
+    rows, seen = [], set()
+    for bib in sorted((NOTES / "references").glob("*.bib")):
+        for e in parse_bib_file(bib):
+            f, url = e["fields"].get("file"), e["fields"].get("url", "").strip()
+            path = resolve(f) if f else None
+            if path and path.exists():
+                seen.add(path.resolve())
+                rows.append((label(e["fields"], e["key"]), str(path), False))
+            elif url:
+                video = bib.stem == "videos" or bool(VIDEO_URL_RE.match(url))
+                tag = "[video]" if video else "[web]"
+                rows.append((f"{label(e['fields'], e['key'])}  {tag}", url, video))
+    rows.sort()
+    orphans = [p for p in sorted(DOCS.rglob("*"))
+               if p.suffix.lower() in DOC_EXTS and p.resolve() not in seen]
+    rows += [(f"{p.stem.replace('_', ' ')}  [no bib]", str(p), False) for p in orphans]
+    return rows
+
+
+def fuzzel(labels, prompt, *extra):
+    """Index of the chosen label (None if cancelled) and fuzzel's exit code."""
+    r = subprocess.run(["fuzzel", "--dmenu", "--index", "--prompt", prompt, *extra],
+                       input="\n".join(labels) + "\n", capture_output=True, text=True)
+    ok = r.returncode in (0, CHOOSE_APP_EXIT) and r.stdout.strip().isdigit()
+    return (int(r.stdout) if ok else None), r.returncode
+
+
+def desktop_ids(mime):
+    """Desktop files that declare MIME: mimeapps.list's own first, then the caches."""
+    ids = []
+    lists = [Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "mimeapps.list"]
+    lists += [Path(d) / "applications/mimeinfo.cache" for d in DATA_DIRS]
+    for f in lists:
+        cp = configparser.ConfigParser(interpolation=None, strict=False)
+        cp.optionxform = str
+        try:
+            cp.read(f)
+        except configparser.Error:
+            continue
+        for section in ("Default Applications", "Added Associations", "MIME Cache"):
+            if cp.has_option(section, mime):
+                ids += [i for i in cp.get(section, mime).split(";") if i and i not in ids]
+    return ids
+
+
+def desktop_entry(desktop_id):
+    for d in DATA_DIRS:
+        f = Path(d) / "applications" / desktop_id
+        if f.exists():
+            cp = configparser.ConfigParser(interpolation=None, strict=False)
+            cp.optionxform = str
+            cp.read(f)
+            if cp.has_section("Desktop Entry") and cp.has_option("Desktop Entry", "Exec"):
+                return cp["Desktop Entry"]
+    return None
+
+
+def exec_argv(exec_line, target):
+    # Desktop Entry field codes: the file goes where %f/%F/%u/%U is (or at the end), the rest go.
+    argv, placed = [], False
+    for arg in shlex.split(exec_line):
+        if arg in ("%f", "%F", "%u", "%U"):
+            argv.append(target)
+            placed = True
+        elif not (len(arg) == 2 and arg[0] == "%"):
+            argv.append(arg.replace("%%", "%"))
+    return argv if placed else argv + [target]
+
+
+def choose_app(target, video):
+    if "://" in target:
+        mime = "x-scheme-handler/" + target.split("://")[0]
+    else:
+        mime = subprocess.run(["xdg-mime", "query", "filetype", target],
+                              capture_output=True, text=True).stdout.strip()
+    apps, seen = ([MPV], {MPV[1]}) if video else ([], set())
+    ids = desktop_ids(mime)
+    if mime == "application/pdf":  # browsers read PDFs but only declare the https scheme
+        ids += [i for i in desktop_ids("x-scheme-handler/https") if i not in ids]
+    for i in ids:
+        e = desktop_entry(i)
+        if e and e["Exec"] not in seen:  # several desktop files often run the same command
+            seen.add(e["Exec"])
+            apps.append((e.get("Name", i), e["Exec"]))
+    if not apps:
+        return ["xdg-open", target]
+    i, _ = fuzzel([name for name, _ in apps], f"{mime}> ", "--width", "40")
+    return exec_argv(apps[i][1], target) if i is not None else None
+
+
+def main():
+    rows = entries()
+    if not rows:
+        sys.exit(f"docmenu: no documents in {DOCS}")
+    width = min(max(len(row[0]) for row in rows) + 4, MAX_WIDTH)
+    i, code = fuzzel([row[0] for row in rows], "doc> ", "--width", str(width), "--lines", "20",
+                     "--override", "key-bindings.custom-1=Control+o")
+    if i is None:
+        return
+    _, target, video = rows[i]
+    if code == CHOOSE_APP_EXIT:
+        argv = choose_app(target, video)
+    else:
+        # Not opout: it opens the output of a source file and ignores a PDF.
+        argv = ["mpv", target] if video else ["xdg-open", target]
+    if argv:
+        subprocess.Popen(argv, start_new_session=True, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+if __name__ == "__main__":
+    main()
