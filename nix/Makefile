@@ -26,6 +26,9 @@ STATE_FILE := $(HOME)/.cache/sde/links
 PRIVATE_DIR := $(HOME)/personal/sde-private
 PRIVATE_REPO := git@github.com:s4izh/sde-private.git
 SWITCH_LOG := $(HOME)/.cache/sde/switch.log
+# Agent system: the hub owns the repo list (repos.toml) and the setup (hub bootstrap).
+HUB_DIR := $(HOME)/hub
+HUB_REPO ?= git@github.com:s4izh/hub.git
 
 # REPO_NAMES := $(notdir $(basename $(GIT_SRCS)))
 
@@ -96,6 +99,16 @@ private: ## Clone sde-private if missing (needs a GitHub SSH key; skipped otherw
 		echo "sde-private: no access to $(PRIVATE_REPO) (no GitHub SSH key yet?)."; \
 		echo "sde-private: building without it; run 'make private' once the key is on GitHub."; \
 	fi
+
+ai: ## Clone the hub if missing and run hub bootstrap (repos, agent links, skills)
+	@if [ ! -d "$(HUB_DIR)/.git" ]; then \
+		if GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10" git ls-remote $(HUB_REPO) >/dev/null 2>&1; then \
+			git clone $(HUB_REPO) "$(HUB_DIR)"; \
+		else \
+			echo "hub: no access to $(HUB_REPO) (no remote yet, or no GitHub SSH key)."; exit 1; \
+		fi; \
+	fi
+	"$(HUB_DIR)/tools/hub" bootstrap $(AI_ARGS)
 
 src-dependencies: ## Download impure source dependencies
 	@if [ ! -d $(SRC_DIR) ]; then mkdir -p $(SRC_DIR); fi
