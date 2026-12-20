@@ -6,7 +6,7 @@
 -- edit this file to make a change permanent.
 return {
   theme = {
-    dark = "gruber-darker",  -- colorscheme for background=dark
+    dark = "vscode",  -- colorscheme for background=dark
     light = "vscode",        -- colorscheme for background=light
     transparent = true,      -- no background color (<leader>tt toggles it)
   },

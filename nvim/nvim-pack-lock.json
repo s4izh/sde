@@ -81,6 +81,10 @@
       "rev": "f13f5dfbb784deddbc1d8195f34dfd9ec73e2295",
       "src": "https://github.com/nordtheme/vim"
     },
+    "nvim": {
+      "rev": "edefef779ab08ce1a4a404713e3012b0d202bd35",
+      "src": "https://github.com/catppuccin/nvim"
+    },
     "nvim-cmp": {
       "rev": "2ffe79f1f021def8dd1fcd81deb16f1bb0d989f3",
       "src": "https://github.com/hrsh7th/nvim-cmp"

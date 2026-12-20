@@ -40,6 +40,7 @@ vim.pack.add({
   { src = "https://github.com/Mofiqul/vscode.nvim" },
   { src = "https://github.com/maxmx03/solarized.nvim" },
   { src = "https://github.com/phha/zenburn.nvim" },
+  { src = "https://github.com/catppuccin/nvim" },
 })
 
 vim.g.gruvbox_contrast_dark = "hard"
