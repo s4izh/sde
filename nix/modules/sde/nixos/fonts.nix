@@ -43,6 +43,10 @@ in
       fontconfig = {
         defaultFonts = {
           serif = [ "Source Serif Pro" ];
+          # monospace = [ "JetBrains Mono" ];
+          monospace = [ "Iosevka" ];
+          # monospace = [ "Input Mono Condensed" ];
+          # monospace = [ "IBM Plex Mono" ];
         };
       };
     };
