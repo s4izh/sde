@@ -68,15 +68,16 @@
         scripts = "${flakeRoot}/dotfiles/.local/scripts";
         pkgs = forAllSystems (pkgs: system: import ./pkgs pkgs system) nixpkgs;
 
-        # Private config: the nix/ folder of a local clone of s4izh/sde-private,
-        # or null if there is none. Same layout as this folder, entry points
-        # modules/sde/nixos/default.nix, home/sergio/home.nix and an optional
-        # hosts/<host>/default.nix per host. Reading a path
-        # outside the flake needs --impure (the Makefile always passes it); in
-        # pure eval (no builtins.currentSystem) it is skipped.
+        # Private config: the nix/ folder of a local clone of s4izh/sde-private
+        # at private/, or null if there is none. Same layout as this folder,
+        # entry points modules/sde/nixos/default.nix, home/sergio/home.nix and
+        # an optional hosts/<host>/default.nix per host. private/ is gitignored,
+        # so it is not in the flake's source and has to be read by absolute
+        # path, which needs --impure (the Makefile always passes it); in pure
+        # eval (no builtins.currentSystem) it is skipped.
         private =
           let
-            dir = "/home/sergio/personal/sde-private/nix";
+            dir = "/home/sergio/personal/sde/private/nix";
           in
           if builtins ? currentSystem && builtins.pathExists dir then /. + dir else null;
 

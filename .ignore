@@ -1,0 +1,2 @@
+# private/ is its own repo (sde-private), gitignored here; keep it visible to rg
+!/private/

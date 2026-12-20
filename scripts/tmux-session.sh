@@ -5,11 +5,11 @@
 #
 #   sde      repo root (dotfiles, nvim, docs...)
 #   nix      sde/nix: flake, hosts, modules; `make switch` from here
-#   private  sde-private/nix, only if it is cloned
+#   private  private/nix (sde-private), only if it is cloned
 
 SESSION_NAME="sde"
 SDE_DIR="$HOME/personal/sde"
-PRIVATE_DIR="$HOME/personal/sde-private"
+PRIVATE_DIR="$SDE_DIR/private"
 
 attach() {
     if [ -z "$TMUX" ]; then

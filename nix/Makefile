@@ -23,7 +23,7 @@ endif
 STATE_FILE := $(HOME)/.cache/sde/links
 
 # Private config, imported by flake.nix when cloned here (keep both paths in sync).
-PRIVATE_DIR := $(HOME)/personal/sde-private
+PRIVATE_DIR := $(SDE_DIR)/private
 PRIVATE_REPO := git@github.com:s4izh/sde-private.git
 SWITCH_LOG := $(HOME)/.cache/sde/switch.log
 # Agent system: the hub owns the repo list (repos.toml) and the setup (hub bootstrap).

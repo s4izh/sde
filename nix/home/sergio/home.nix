@@ -24,7 +24,7 @@ in
     ./work/bsc.nix
     ./agents.nix
   ]
-  # private part, if ~/personal/sde-private is cloned (see sde.private in flake.nix)
+  # private part, if sde-private is cloned at private/ (see sde.private in flake.nix)
   ++ sde.privateModules [ "home/sergio/home.nix" ];
 
   # home.backupFileExtension = "backup";
