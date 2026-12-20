@@ -127,11 +127,13 @@
   # nvidia-drm.modeset=1 is required for some wayland compositors, e.g. sway
   # hardware.nvidia.modesetting.enable = true;
 
-  services.scx = {
-    enable = true;
+  services.scx-loader = {
+    enable = false;
+    # old services.scx default; scx-loader starts nothing unless set
+    config.default_sched = "scx_rustland";
     # lattency aware virtual deadline steam deck scheduler
-    # scheduler = "scx_lavd";
-    # scheduler = "scx_bore";
+    # config.default_sched = "scx_lavd";
+    # config.default_sched = "scx_bore";
   };
 
   hardware.i2c.enable = true;

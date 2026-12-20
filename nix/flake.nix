@@ -7,9 +7,12 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # hermes' patchelfFixed patch only applies to patchelf 0.19.x, and
+    # nixos-unstable went back to 0.15.2. Drop when hermes adapts.
+    nixpkgs-hermes.url = "github:nixos/nixpkgs/02c087f3fe673c9e317f206a627cb6b910336dbe";
     hermes-agent = {
       url = "github:NousResearch/hermes-agent";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs-hermes";
       inputs.home-manager.follows = "home-manager";
     };
     nixos-hardware = {
