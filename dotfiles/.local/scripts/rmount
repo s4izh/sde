@@ -1,0 +1,127 @@
+#!/bin/sh
+# Mount a remote directory under ~/mnt/<name> with sshfs, by hand.
+#
+#   rmount                        pick an ssh host with fzf: mount it, or
+#                                 unmount it if it is already mounted
+#   rmount <host>[:path] [name]   mount host:path at ~/mnt/<name>
+#   rmount -u <name>              unmount ~/mnt/<name>
+#   rmount -l                     list what is mounted under ~/mnt
+#
+# <host> is an ssh alias, so users, keys and ProxyJump come from
+# ~/.ssh/config. path defaults to the remote $HOME (relative paths and ~
+# are under it), name to <host>. It mounts by absolute path; rmount -l marks
+# the remote home with (~).
+# The picker offers every concrete Host of ~/.ssh/config and config.d/*.
+# Example: rmount bsc-fox   (~/mnt/bsc-fox)
+#
+# For hosts that need a running ssh session first (2FA, a Slurm job behind
+# pam_slurm_adopt...), where the on-demand systemd mounts of sde.sshfs
+# (nix/modules/sde/nixos/sshfs.nix) would just fail. Copy big trees with
+# rsync over ssh, not through the mount (see sde nix/docs/ssh.md).
+
+set -eu
+
+MNT="$HOME/mnt"
+FUSERMOUNT=$(command -v fusermount3 || command -v fusermount)
+
+die() { echo "rmount: $*" >&2; exit 1; }
+
+# Remote $HOME of each mount, recorded at mount time, to mark it with (~).
+STATE="${XDG_RUNTIME_DIR:-/tmp/rmount-$(id -u)}/rmount"
+
+list_mounts() {
+    findmnt -rn -t fuse.sshfs -o TARGET,SOURCE | grep "^$MNT/" |
+    while read -r target source; do
+        home=$(cat "$STATE/${target##*/}.home" 2>/dev/null || true)
+        if [ -n "$home" ] && [ "${source#*:}" = "$home" ]; then
+            echo "$target $source (~)"
+        else
+            echo "$target $source"
+        fi
+    done
+}
+
+# Concrete host aliases (no * ? ! patterns), in config order, no repeats.
+ssh_hosts() {
+    for f in "$HOME/.ssh/config" "$HOME"/.ssh/config.d/*; do
+        [ -f "$f" ] && cat "$f"
+    done | awk 'tolower($1) == "host" {
+        for (i = 2; i <= NF; i++)
+            if ($i !~ /[*?!]/ && !seen[$i]++) print $i
+    }'
+}
+
+do_umount() {
+    mountpoint -q "$MNT/$1" || die "$MNT/$1 is not mounted"
+    # Busy (a shell cd-ed inside...): detach lazily, it goes when released.
+    "$FUSERMOUNT" -u "$MNT/$1" 2>/dev/null || "$FUSERMOUNT" -uz "$MNT/$1"
+    echo "unmounted $MNT/$1"
+}
+
+do_mount() {
+    host=${1%%:*}
+    path=
+    case "$1" in *:*) path=${1#*:} ;; esac
+    name=${2:-$host}
+    case "$name" in
+        ''|*/*|.|..) die "bad name: $name" ;;
+    esac
+    dir="$MNT/$name"
+
+    mkdir -p "$dir"
+    mountpoint -q "$dir" && die "$dir is already mounted (rmount -u $name)"
+
+    # Mount by absolute path, so findmnt/rmount -l show where it really is.
+    # Plain ssh (ControlMaster from ~/.ssh/config is fine; ControlPath=none
+    # made the ProxyJump hop to apex fail with "Connection reset by peer").
+    ssh_cmd='ssh -o ConnectTimeout=15'
+    # shellcheck disable=SC2016  # $HOME must expand on the remote
+    home=$($ssh_cmd "$host" 'printf %s "$HOME"') || die "cannot reach $host"
+    # shellcheck disable=SC2088  # a literal ~ the user passed for the remote
+    case "$path" in
+        ''|'~') path=$home ;;
+        '~/'*) path=$home/${path#\~/} ;;
+        /*) ;;
+        *) path=$home/$path ;;
+    esac
+    path=${path%/}
+    [ -n "$path" ] || path=/
+
+    sshfs "$host:$path" "$dir" \
+        -o reconnect,ServerAliveInterval=15,ServerAliveCountMax=3 \
+        -o idmap=user \
+        -o ssh_command="$ssh_cmd"
+    mkdir -p "$STATE"
+    printf '%s\n' "$home" > "$STATE/$name.home"
+    if [ "$path" = "$home" ]; then
+        echo "$host:$path (~) -> $dir"
+    else
+        echo "$host:$path -> $dir"
+    fi
+}
+
+# One line per host: "mounted <name>" or "-       <host>". Mounts under
+# ~/mnt that are not an ssh alias (e.g. a custom name) are listed too.
+pick() {
+    command -v fzf >/dev/null || die "fzf not found (rmount -h)"
+    mounted=$(list_mounts | awk '{ sub(".*/", "", $1); print $1 }')
+    choice=$({
+        for m in $mounted; do printf 'mounted %s\n' "$m"; done
+        ssh_hosts | grep -vxF "$mounted" | sed 's/^/-       /'
+    } | fzf --prompt='rmount> ' --header='enter: mount / unmount if mounted' \
+            --no-sort --height=40% --reverse) || exit 0
+    name=$(printf '%s\n' "$choice" | awk '{ print $2 }')
+    case "$choice" in
+        mounted*) do_umount "$name" ;;
+        *) do_mount "$name" ;;
+    esac
+}
+
+case "${1:-}" in
+    '') pick ;;
+    -h|--help) sed -n '2,15s/^# \{0,1\}//p' "$0" ;;
+    -l) list_mounts ;;
+    -u) [ $# -eq 2 ] || die "usage: rmount -u <name>"; do_umount "$2" ;;
+    -*) die "unknown option $1 (see rmount -h)" ;;
+    *) do_mount "$@" ;;
+esac

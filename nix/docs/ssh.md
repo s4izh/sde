@@ -91,6 +91,58 @@ viewer). Not good for: git, builds, grep or LSP over a big tree — do those ove
 `ssh rx` + tmux. inotify does not work over sshfs, so viewers will not
 auto-reload on changes made on rx.
 
+## Manual mounts and syncs (`rmount`, rsync)
+
+`sde.sshfs.mounts` is for my own always-on machines. Hosts I do not control
+(BSC login nodes, compute nodes behind them, university servers) need the
+`~/.ssh/uni` key, a `ProxyJump`, 2FA or a running Slurm job, and an automount
+as root would just keep failing. For those, the ssh alias lives in
+`~/.ssh/config` (home-manager; BSC ones in sde-private
+`nix/home/sergio/work/bsc.nix`) and I mount by hand with
+[`rmount`](../../dotfiles/.local/scripts/rmount):
+
+```sh
+rmount                        # fzf over every Host in ~/.ssh/config: mount, or unmount if mounted
+rmount bsc-fox                # bsc-fox:/home/Computational/ssanzmar (~) -> ~/mnt/bsc-fox
+rmount boada:/scratch/x b     # boada:/scratch/x -> ~/mnt/b
+rmount -l                     # what is mounted under ~/mnt
+rmount -u bsc-fox
+```
+
+It runs as me, so it uses my ssh-agent, ControlMaster and `ProxyJump` like a
+plain `ssh`. The mount is for looking at files (results, PDFs, logs) from
+local apps. **To move data, rsync over ssh, not through the mount**: rsync on
+an sshfs path stats and reads every file over sftp, while `rsync host:` runs
+a second rsync on the remote and only sends the differences.
+
+```sh
+# push code: mirror, with excludes; -n first to see what it would do
+rsync -an --delete --exclude-from=.rsync-exclude ./ bsc-fox:proj/ | head
+rsync -a  --delete --exclude-from=.rsync-exclude ./ bsc-fox:proj/
+
+# only what git tracks (no build dirs, results or secrets by construction)
+git ls-files -z | rsync -a --from0 --files-from=- ./ bsc-fox:proj/
+
+# pull results: never --delete towards local
+rsync -a bsc-fox:proj/results/ results/
+
+# remote to remote (rsync cannot): let the first host push, with my agent
+ssh -A bsc-apex 'rsync -a src/ fox:dst/'
+```
+
+Rules:
+
+- **Trailing slash on the source** (`./`, `results/`) copies its contents;
+  without it, the directory itself goes inside the target.
+- **`--delete` only towards the disposable copy** (the code checkout on the
+  cluster), never towards the side that holds results.
+- On shared filesystems the remote owner and group differ: add
+  `--no-perms --no-owner --no-group` if rsync complains.
+- Per-project excludes go in the project (`.rsync-exclude`, or a
+  `scripts/sync.sh` that wraps the commands above), not here.
+- Hosts behind `pam_slurm_adopt` (fox) only accept ssh while a job of mine
+  runs there; the mount drops when the job ends.
+
 ## Opening remote files here (`opout` over ssh)
 
 `<leader>O` in nvim (or `opout <file>`) inside `ssh rx` + tmux opens the
