@@ -17,9 +17,6 @@ vim.pack.add({
   -- file explorer as a buffer
   { src = "https://github.com/stevearc/oil.nvim" },
 
-  -- git
-  { src = "https://github.com/tpope/vim-fugitive" },
-
   -- popup with the next possible keys after <leader>, g, z... (uses each desc)
   { src = "https://github.com/nvim-mini/mini.clue" },
 

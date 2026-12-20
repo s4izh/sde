@@ -1,3 +1,5 @@
+vim.pack.add({ { src = "https://github.com/tpope/vim-fugitive" } })
+
 require("sergio.keyregistry").group("<leader>g", "+git")
 
 -- base ref used by the diff mapping below
