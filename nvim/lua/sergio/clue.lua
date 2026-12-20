@@ -1,9 +1,9 @@
 -- mini.clue: after a trigger key (<leader>, g, z, [, ], <C-w>, marks,
 -- registers) waits a moment and shows the possible next keys with their desc.
--- Group names come from keymaps.group() calls in each module; the rest from
+-- Group names come from keyregistry.group() calls in each module; the rest from
 -- each mapping's desc (see :Keymaps). Loaded last so every group is declared.
 local miniclue = require("mini.clue")
-local keymaps = require("sergio.keymaps")
+local keyregistry = require("sergio.keyregistry")
 
 miniclue.setup({
   triggers = {
@@ -25,7 +25,7 @@ miniclue.setup({
   },
 
   clues = {
-    keymaps.clues(),
+    keyregistry.clues(),
 
     miniclue.gen_clues.builtin_completion(),
     miniclue.gen_clues.g(),

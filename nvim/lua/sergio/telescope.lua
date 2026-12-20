@@ -34,7 +34,7 @@ if dir then
 end
 
 local builtin = require("telescope.builtin")
-require("sergio.keymaps").group("<leader>f", "+find")
+require("sergio.keyregistry").group("<leader>f", "+find")
 vim.keymap.set("n", "<leader>ff", builtin.find_files, { desc = "Find files" })
 vim.keymap.set("n", "<leader>fg", builtin.live_grep, { desc = "Live grep" })
 vim.keymap.set("n", "<leader>fp", builtin.git_files, { desc = "Find git files" })

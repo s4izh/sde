@@ -7,8 +7,8 @@
 --
 -- Prefix groups are named next to their mappings, in the module that owns them:
 --
---   local keymaps = require("sergio.keymaps")
---   keymaps.group("<leader>g", "+git")
+--   local keyregistry = require("sergio.keyregistry")
+--   keyregistry.group("<leader>g", "+git")
 --
 -- The names show in :Keymaps and in mini.clue (clue.lua reads M.clues()).
 --

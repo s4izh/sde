@@ -1,4 +1,4 @@
-require("sergio.keymaps").group("<leader>g", "+git")
+require("sergio.keyregistry").group("<leader>g", "+git")
 
 -- base ref used by the diff mapping below
 vim.g.git_base = vim.g.git_base or "HEAD"

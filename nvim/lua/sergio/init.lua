@@ -1,5 +1,5 @@
 -- keymap registry first: it wraps vim.keymap.set for everything below
-require("sergio.keymaps")
+require("sergio.keyregistry")
 
 -- plugins first: vim.pack.add is synchronous, so everything below can require them
 require("sergio.plugins")

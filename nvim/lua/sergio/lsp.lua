@@ -62,10 +62,10 @@ end
 --   <Tab> / <S-Tab>   jump between placeholders while a snippet is active
 --
 -- Only what has no built-in equivalent is mapped below.
-local keymaps = require("sergio.keymaps")
-keymaps.group("<leader>l", "+lsp")
-keymaps.group("<leader>lr", "+restart")
-keymaps.group("<leader>lw", "+workspace")
+local keyregistry = require("sergio.keyregistry")
+keyregistry.group("<leader>l", "+lsp")
+keyregistry.group("<leader>lr", "+restart")
+keyregistry.group("<leader>lw", "+workspace")
 
 local lsp_keymaps = {
   { "n", "<Leader>ls", "<cmd>lsp stop<cr>", "LSP: stop" },
