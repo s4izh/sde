@@ -1,7 +1,9 @@
 vim.opt.list = true
 
 vim.opt.listchars = {
-  tab = '> ',      -- An arrow-like feel
+  -- without a tab entry, 'list' renders tabs as ^I
+  tab = '> ',
+  -- tab = '  ',
   trail = '-',     -- A simple dash
   extends = '>',
   precedes = '<',
