@@ -12,7 +12,7 @@ let
     texliveFull
     biber
     texlab
-    ltex-ls
+    ltex-ls-plus
   ];
 in
 {
