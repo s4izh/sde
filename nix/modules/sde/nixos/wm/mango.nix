@@ -125,7 +125,7 @@ in
       swaybg
       lswt
       waylock
-      swaylock
+      swaylock-effects
       swayidle
       wmenu
       foot

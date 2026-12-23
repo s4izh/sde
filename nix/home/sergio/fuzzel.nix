@@ -11,13 +11,13 @@ let
   powerMenu = pkgs.writeShellApplication {
     name = "fuzzelpoweroffmenu";
     # procps first, coreutils also has an uptime without -p
-    runtimeInputs = with pkgs; [
-      procps
-      coreutils
-      fuzzel
-      gnused
-      systemd
-      swaylock
+    runtimeInputs = [
+      pkgs.procps
+      pkgs.coreutils
+      pkgs.fuzzel
+      pkgs.gnused
+      pkgs.systemd
+      config.programs.swaylock.package
     ];
     text = ''
       entry() { printf '%s\0icon\x1f%s\n' "$1" "$2"; }

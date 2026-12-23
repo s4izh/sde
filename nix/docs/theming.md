@@ -46,7 +46,7 @@ All under `sde.theming`, set from a host through
 | `toggle` | `true` | Build both specialisations and install `theme-mode` + the watcher. |
 | `kitty.dark` | `null` | Kitty theme for dark mode, a file in `dotfiles/.config/kitty/themes` without `.conf`. `null` keeps `theme.conf`. |
 | `kitty.light` | `"zenbones-light"` | Same, light mode. |
-| `lockImage` | `null` | swaylock background, a path read when locking. `null` generates one in the theme accent. |
+| `lockImage` | `null` | swaylock background, a path read when locking. `null` takes a screenshot. Blurred either way. |
 
 ## Themes
 
@@ -161,10 +161,10 @@ font, the icon theme and colors: a dark or light palette plus the theme's
 
 ### swaylock
 
-`theming.nix` colors the indicator with the theme accent and a dark or light
-inside, and sets the background: `sde.theming.lockImage` if given, otherwise
-an image built with ImageMagick (a blurred fractal from dark to the accent, or
-from the accent to light; fixed seed, so every build gives the same image).
+`theming.nix` installs `swaylock-effects`, which locks with a blurred
+screenshot of each output, or `sde.theming.lockImage` if given. There is no
+indicator, so nothing on screen reacts to typing or to a wrong password.
+`effect-blur` is `<radius>x<times>`. Plain `swaylock` rejects this config.
 
 ### neovim and emacs
 

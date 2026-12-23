@@ -55,7 +55,7 @@
       # sde.theming.kitty.dark = "gruvbox-dark-hard";
       # sde.theming.kitty.light = "Modus_Operandi";
 
-      # swaylock background, null (default) generates one in the theme accent
+      # swaylock background, null (default) blurs a screenshot
       # sde.theming.lockImage = "~/git/wallpapers/wallhaven-q6p667.jpg";
     }
   ];
