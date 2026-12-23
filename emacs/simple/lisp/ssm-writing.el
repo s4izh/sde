@@ -17,7 +17,7 @@
   (org-hide-leading-stars t)
   (org-hide-emphasis-markers t)
   (org-startup-indented t)
-  (org-src-fontify-natively nil)
+  (org-src-fontify-natively t)
   (org-todo-keywords '((sequence "TODO(t)" "WAITING(w)" "|" "DONE(d)" "CANCELLED(c)")))
   (org-capture-templates
    '(("t" "Task" entry (file+headline "~/notes/org/tasks.org" "Tasks")
