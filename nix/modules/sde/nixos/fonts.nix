@@ -39,14 +39,16 @@ in
         mononoki
         julia-mono
         nerd-fonts._0xproto
+        ioskeley-mono.term-nf
       ];
       fontconfig = {
         defaultFonts = {
           serif = [ "Source Serif Pro" ];
           # monospace = [ "JetBrains Mono" ];
-          monospace = [ "Iosevka" ];
+          monospace = [ "IoskeleyMonoTerm Nerd Font Mono" ];
           # monospace = [ "Input Mono Condensed" ];
           # monospace = [ "IBM Plex Mono" ];
+          # wishlist: PragmataPro
         };
       };
     };
